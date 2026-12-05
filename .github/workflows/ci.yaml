@@ -3,8 +3,7 @@ name: CI Pipeline
 on:
   push:
     branches:
-      - main
-      - 'feature-*'
+      - devel
   pull_request:
 
 jobs:
