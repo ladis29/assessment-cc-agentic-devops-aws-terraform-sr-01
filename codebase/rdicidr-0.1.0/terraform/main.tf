@@ -17,6 +17,16 @@ terraform {
 
 provider "aws" {
   region = var.aws_region
+
+  # Tags every resource at creation. deploy-policy.json only lets the
+  # deploy role change security groups tagged Project=rdicidr.
+  default_tags {
+    tags = {
+      Project     = var.app_name
+      Environment = var.environment
+      ManagedBy   = "terraform"
+    }
+  }
 }
 
 locals {
