@@ -1,0 +1,139 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+      - devel
+  pull_request:
+
+jobs:
+  branch-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check source and target branches
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "Event is $EVENT_NAME, not a pull request: no branch rule to check."
+            exit 0
+          fi
+          echo "Pull request: $HEAD_REF -> $BASE_REF"
+          case "$BASE_REF" in
+            devel)
+              case "$HEAD_REF" in
+                feature/*|bugfix/*) echo "Allowed." ;;
+                *) echo "::error::Only feature/* or bugfix/* branches may merge into devel (got '$HEAD_REF')."; exit 1 ;;
+              esac ;;
+            stage)
+              if [ "$HEAD_REF" = "devel" ]; then
+                echo "Allowed."
+              else
+                echo "::error::Only devel may merge into stage (got '$HEAD_REF')."; exit 1
+              fi ;;
+            *) echo "No branch rule for target '$BASE_REF'." ;;
+          esac
+
+  install:
+    needs: [branch-policy]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: codebase/rdicidr-0.1.0
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: codebase/rdicidr-0.1.0/.nvmrc
+
+      - name: Cache node_modules
+        uses: actions/cache@v5
+        with:
+          path: codebase/rdicidr-0.1.0/node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('codebase/rdicidr-0.1.0/package-lock.json', 'codebase/rdicidr-0.1.0/.nvmrc') }}
+
+      - name: Install dependencies
+        run: npm install
+
+  lint:
+    needs: [install]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: codebase/rdicidr-0.1.0
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: codebase/rdicidr-0.1.0/.nvmrc
+
+      - name: Restore node_modules
+        uses: actions/cache/restore@v5
+        with:
+          path: codebase/rdicidr-0.1.0/node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('codebase/rdicidr-0.1.0/package-lock.json', 'codebase/rdicidr-0.1.0/.nvmrc') }}
+          fail-on-cache-miss: true
+
+      - name: Run linter
+        run: npm run lint
+
+  test:
+    needs: [lint]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: codebase/rdicidr-0.1.0
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: codebase/rdicidr-0.1.0/.nvmrc
+
+      - name: Restore node_modules
+        uses: actions/cache/restore@v5
+        with:
+          path: codebase/rdicidr-0.1.0/node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('codebase/rdicidr-0.1.0/package-lock.json', 'codebase/rdicidr-0.1.0/.nvmrc') }}
+          fail-on-cache-miss: true
+
+      - name: Run tests
+        env:
+          CI: true
+          REACT_APP_API_URL: https://api.example.com
+        run: npm run test
+
+  build:
+    needs: [test]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: codebase/rdicidr-0.1.0
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: codebase/rdicidr-0.1.0/.nvmrc
+
+      - name: Restore node_modules
+        uses: actions/cache/restore@v5
+        with:
+          path: codebase/rdicidr-0.1.0/node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('codebase/rdicidr-0.1.0/package-lock.json', 'codebase/rdicidr-0.1.0/.nvmrc') }}
+          fail-on-cache-miss: true
+
+      - name: Build project
+        run: npm run build
