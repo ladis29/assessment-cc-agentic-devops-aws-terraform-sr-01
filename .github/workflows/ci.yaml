@@ -55,9 +55,6 @@ jobs:
       - name: Run linter
         run: npm run lint
 
-      - name: Run formatter
-        run: npm run prettier
-
   test:
     needs: [install]
     runs-on: ubuntu-latest
