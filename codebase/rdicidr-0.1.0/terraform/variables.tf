@@ -10,6 +10,16 @@ variable "app_name" {
   default     = "rdicidr"
 }
 
+variable "environment" {
+  type        = string
+  description = "Deployment environment; one isolated stack (and state) per value"
+
+  validation {
+    condition     = contains(["devel", "stage"], var.environment)
+    error_message = "environment must be devel or stage."
+  }
+}
+
 variable "container_image" {
   type        = string
   description = "ECR image URI"
