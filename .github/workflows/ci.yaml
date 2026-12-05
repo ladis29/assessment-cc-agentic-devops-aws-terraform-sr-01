@@ -7,7 +7,37 @@ on:
   pull_request:
 
 jobs:
+  branch-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check source and target branches
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "Event is $EVENT_NAME, not a pull request: no branch rule to check."
+            exit 0
+          fi
+          echo "Pull request: $HEAD_REF -> $BASE_REF"
+          case "$BASE_REF" in
+            devel)
+              case "$HEAD_REF" in
+                feature/*|bugfix/*) echo "Allowed." ;;
+                *) echo "::error::Only feature/* or bugfix/* branches may merge into devel (got '$HEAD_REF')."; exit 1 ;;
+              esac ;;
+            stage)
+              if [ "$HEAD_REF" = "devel" ]; then
+                echo "Allowed."
+              else
+                echo "::error::Only devel may merge into stage (got '$HEAD_REF')."; exit 1
+              fi ;;
+            *) echo "No branch rule for target '$BASE_REF'." ;;
+          esac
+
   install:
+    needs: [branch-policy]
     runs-on: ubuntu-latest
     defaults:
       run:
