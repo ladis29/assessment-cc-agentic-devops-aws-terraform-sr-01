@@ -221,6 +221,9 @@ resource "aws_ecs_service" "app" {
     container_port   = var.container_port
   }
 
+  # The target group is only attached to the ALB once the listener exists.
+  depends_on = [aws_lb_listener.app]
+
   # Prevent Terraform from overriding autoscaling-managed task count
   lifecycle {
     ignore_changes = [desired_count, task_definition]
