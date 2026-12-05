@@ -1,4 +1,12 @@
 terraform {
+  # S3 native state locking (use_lockfile) needs Terraform 1.10+.
+  required_version = ">= 1.10"
+
+  # Partial configuration: the CD pipeline passes bucket, key (per
+  # environment, under rdicidr/), region and use_lockfile with
+  # -backend-config, so each environment keeps its own state.
+  backend "s3" {}
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
