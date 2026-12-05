@@ -83,6 +83,7 @@ jobs:
       - name: Run tests
         env:
           CI: true
+          REACT_APP_API_URL: https://api.example.com
         run: npm run test
 
   build:
