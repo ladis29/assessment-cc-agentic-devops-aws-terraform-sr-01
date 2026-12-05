@@ -22,8 +22,7 @@ variable "environment" {
 
 variable "container_image" {
   type        = string
-  description = "ECR image URI"
-  default     = "123456789012.dkr.ecr.us-east-1.amazonaws.com/rdicidr:latest"
+  description = "Image to run: <ecr_repository_url>:<commit SHA>, set by the CD pipeline"
 }
 
 variable "container_port" {

@@ -48,6 +48,21 @@ data "aws_subnets" "default" {
   }
 }
 
+# --- ECR ---
+
+# One repository per environment. The CD pipeline creates it first
+# (targeted apply), pushes the image tagged with the commit SHA, then
+# applies everything with container_image = <repository_url>:<sha>.
+resource "aws_ecr_repository" "app" {
+  name                 = local.name
+  image_tag_mutability = "IMMUTABLE"
+  force_delete         = true
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+}
+
 # --- ECS Cluster ---
 
 resource "aws_ecs_cluster" "main" {
