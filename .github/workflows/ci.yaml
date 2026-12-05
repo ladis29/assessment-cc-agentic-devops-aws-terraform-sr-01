@@ -21,14 +21,14 @@ jobs:
         with:
           node-version: '14'
 
+      - name: Cache node_modules
+        uses: actions/cache@v3
+        with:
+          path: codebase/rdicidr-0.1.0/node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('codebase/rdicidr-0.1.0/package-lock.json', 'codebase/rdicidr-0.1.0/.nvmrc') }}
+
       - name: Install dependencies
         run: npm install
-
-      - name: Cache node_modules
-        uses: actions/cache/save@v3
-        with:
-          path: node_modules
-          key: node-modules-${{ hashFiles('package-lock.json') }}
 
   lint:
     needs: [install]
@@ -48,8 +48,9 @@ jobs:
       - name: Restore node_modules
         uses: actions/cache/restore@v3
         with:
-          path: node_modules
-          key: node-modules-${{ hashFiles('package-lock.json') }}
+          path: codebase/rdicidr-0.1.0/node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('codebase/rdicidr-0.1.0/package-lock.json', 'codebase/rdicidr-0.1.0/.nvmrc') }}
+          fail-on-cache-miss: true
 
       - name: Run linter
         run: npm run lint
@@ -75,8 +76,9 @@ jobs:
       - name: Restore node_modules
         uses: actions/cache/restore@v3
         with:
-          path: node_modules
-          key: node-modules-${{ hashFiles('package-lock.json') }}
+          path: codebase/rdicidr-0.1.0/node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('codebase/rdicidr-0.1.0/package-lock.json', 'codebase/rdicidr-0.1.0/.nvmrc') }}
+          fail-on-cache-miss: true
 
       - name: Run tests
         env:
