@@ -1,0 +1,10 @@
+node_modules
+build
+coverage
+terraform
+aws-bootstrap
+.github
+.git
+*.md
+Dockerfile
+.dockerignore
