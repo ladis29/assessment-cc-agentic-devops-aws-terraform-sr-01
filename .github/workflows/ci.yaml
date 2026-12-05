@@ -56,7 +56,7 @@ jobs:
         run: npm run lint
 
   test:
-    needs: [install]
+    needs: [lint]
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -84,7 +84,7 @@ jobs:
         run: npm run test
 
   build:
-    needs: [lint]
+    needs: [test]
     runs-on: ubuntu-latest
     defaults:
       run:
